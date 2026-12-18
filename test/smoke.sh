@@ -96,7 +96,8 @@ STATUS=""
 while [ "$i" -lt 60 ]; do
     STATUS=$(curl -fsS -H "Authorization: Bearer $TOKEN" \
         "$BASE/api/v1/orgs/default/results?checkUid=$CHECK&limit=1" | jq -r '.data[0].status // empty')
-    [ -n "$STATUS" ] && break
+    # A check's first row is "created"; wait for the result of a run.
+    case "$STATUS" in "" | created) ;; *) break ;; esac
     i=$((i + 1))
     sleep 1
 done
