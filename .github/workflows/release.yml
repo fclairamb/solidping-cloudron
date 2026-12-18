@@ -1,8 +1,10 @@
-# Publishes the version of CloudronManifest.json when no tag has it yet: builds
-# and smoke-tests the image, pushes it to GHCR, adds it to CloudronVersions.json
-# (the file Cloudron installs and updates community apps from), tags vX.Y.Z and
-# creates the GitHub release. A merge that does not change the version
-# publishes nothing.
+# Publishes the version of CloudronManifest.json when CloudronVersions.json (the
+# file Cloudron installs and updates community apps from) does not list it yet:
+# builds and smoke-tests the image, pushes it to GHCR, adds it to
+# CloudronVersions.json on main, tags vX.Y.Z and creates the GitHub release. A
+# merge that does not change the version publishes nothing. Every step can run
+# again, so a run that failed half-way is finished by the next one (or by
+# workflow_dispatch).
 name: Release
 
 on:
@@ -32,8 +34,8 @@ jobs:
         run: |
           version=$(jq -r .version CloudronManifest.json)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-            echo "v$version is already released"
+          if jq -e --arg v "$version" '.versions[$v]' CloudronVersions.json >/dev/null; then
+            echo "$version is already in CloudronVersions.json"
             echo "release=false" >> "$GITHUB_OUTPUT"
           else
             echo "release=true" >> "$GITHUB_OUTPUT"
@@ -61,14 +63,32 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           npm install --no-save --no-audit --no-fund cloudron@9.0.5
-          npx cloudron versions add --image "$IMAGE:$VERSION"
-          npx cloudron versions verify
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add CloudronVersions.json
-          git commit -m "chore(release): $VERSION"
-          git tag "v$VERSION"
-          git push origin HEAD:main "v$VERSION"
+          # main may have moved since the checkout (a merge during the build):
+          # add the version on its latest commit, and retry if it moves again.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            if ! jq -e --arg v "$VERSION" '.versions[$v]' CloudronVersions.json >/dev/null; then
+              npx cloudron versions add --image "$IMAGE:$VERSION"
+              npx cloudron versions verify
+              git add CloudronVersions.json
+              git commit -m "chore(release): $VERSION"
+            fi
+            if git push origin HEAD:main; then
+              break
+            fi
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 5
+          done
+          # A tag left by a failed run (no release on it) is moved to this commit.
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION is already released"
+            exit 0
+          fi
+          git tag -f "v$VERSION"
+          git push -f origin "refs/tags/v$VERSION"
           awk -v v="[$VERSION]" '$0 == v {on = 1; next} /^\[/ {on = 0} on' CHANGELOG > /tmp/notes.md
           gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="v$VERSION" -f name="v$VERSION" \
             -F body=@/tmp/notes.md >/dev/null
