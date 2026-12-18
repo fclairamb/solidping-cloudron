@@ -16,7 +16,7 @@ jobs:
       - run: shellcheck start.sh scripts/*.sh test/*.sh
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - name: Manifest and versions file
         run: |
           npm install --no-save --no-audit --no-fund cloudron@9.0.5
