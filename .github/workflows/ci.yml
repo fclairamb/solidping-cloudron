@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck start.sh scripts/*.sh test/*.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Manifest and versions file
+        run: |
+          npm install --no-save --no-audit --no-fund cloudron@9.0.5
+          # What release.yml does: the manifest must have the fields a
+          # community app needs and a CHANGELOG entry for its version.
+          cp CloudronVersions.json /tmp/versions.json
+          version=$(jq -r .version CloudronManifest.json)
+          if jq -e --arg v "$version" '.versions[$v]' CloudronVersions.json >/dev/null; then
+            npx cloudron versions update --image ghcr.io/fclairamb/solidping-cloudron:ci-check
+          else
+            npx cloudron versions add --image ghcr.io/fclairamb/solidping-cloudron:ci-check
+          fi
+          npx cloudron versions verify
+          cp /tmp/versions.json CloudronVersions.json
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t solidping-cloudron:test .
+      - run: test/smoke.sh solidping-cloudron:test

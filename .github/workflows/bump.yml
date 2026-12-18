@@ -1,0 +1,40 @@
+# A Renovate PR that bumps the SolidPing image (label `solidping-bump`) only
+# changes the Dockerfile. Add the package version and the CHANGELOG entry to
+# it, so that merging it publishes a new package version (release.yml).
+#
+# Secrets:
+#   CI_PAT   token used to push, so that the push triggers CI again (a push
+#            made with GITHUB_TOKEN does not).
+name: Bump
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'solidping-bump') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.CI_PAT || github.token }}
+      - run: scripts/bump.sh
+      - name: Commit the version bump
+        run: |
+          if git diff --quiet -- CloudronManifest.json CHANGELOG; then
+            echo "Already bumped"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CloudronManifest.json CHANGELOG
+          git commit -m "chore: bump the package version"
+          git push

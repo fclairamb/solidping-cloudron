@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 2,
+  "id": "io.solidping.cloudronapp",
+  "title": "SolidPing",
+  "author": "SolidPing contributors",
+  "tagline": "Uptime monitoring, alerting and status pages",
+  "description": "file://DESCRIPTION.md",
+  "changelog": "file://CHANGELOG",
+  "postInstallMessage": "file://POSTINSTALL.md",
+  "version": "1.0.0",
+  "upstreamVersion": "0.71.0",
+  "website": "https://www.solidping.io",
+  "documentationUrl": "https://docs.solidping.io/installation/cloudron",
+  "packagerName": "SolidPing",
+  "packagerUrl": "https://github.com/fclairamb/solidping-cloudron",
+  "icon": "file://logo.png",
+  "iconUrl": "https://raw.githubusercontent.com/fclairamb/solidping/main/res/logo_256.png",
+  "tags": [
+    "monitoring",
+    "uptime",
+    "status-page",
+    "alerting"
+  ],
+  "mediaLinks": [
+    "https://www.solidping.io/img/showcase/01-checks-list.png",
+    "https://www.solidping.io/img/showcase/02-check-form-filled.png",
+    "https://www.solidping.io/img/showcase/03-check-detail.png"
+  ],
+  "httpPort": 4000,
+  "healthCheckPath": "/api/mgmt/health",
+  "memoryLimit": 536870912,
+  "minBoxVersion": "9.1.0",
+  "capabilities": [
+    "ping"
+  ],
+  "addons": {
+    "localstorage": {},
+    "postgresql": {},
+    "sendmail": {
+      "supportsDisplayName": true
+    },
+    "oidc": {
+      "loginRedirectUri": "/api/v1/auth/oidc/callback"
+    }
+  },
+  "optionalSso": true
+}

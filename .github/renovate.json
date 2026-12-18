@@ -1,0 +1,33 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "prConcurrentLimit": 1,
+  "packageRules": [
+    {
+      "description": "Minor/patch/digest: automerge with squash",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "addLabels": ["deps"],
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Major updates: no automerge",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["deps"],
+      "automerge": false
+    },
+    {
+      "description": "A SolidPing release: bump.sh (bump.yml) adds the package version and CHANGELOG entry to the PR, CI runs the smoke test, then the PR merges itself and release.yml publishes the new version. Must stay AFTER the automerge rules: the last matching rule wins.",
+      "matchDepNames": ["ghcr.io/fclairamb/solidping"],
+      "addLabels": ["solidping-bump", "automerge", "autopilot"],
+      "semanticCommitType": "feat",
+      "semanticCommitScope": "solidping",
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash",
+      "platformAutomerge": true
+    }
+  ]
+}
