@@ -58,7 +58,7 @@ On a Cloudron of your own: `cloudron build` then `cloudron install` (or `cloudro
 - `Dockerfile` pins the SolidPing image. Renovate bumps it; `bump.yml` then runs
   `scripts/bump.sh`, which sets `upstreamVersion`, bumps the package version (a SolidPing minor
   bumps the package minor, anything else the patch) and adds the `CHANGELOG` entry.
-- On `main`, `release.yml` publishes a version no tag has yet: it builds and smoke-tests the image,
+- On `main`, `release.yml` publishes a version that `CloudronVersions.json` does not list yet: it builds and smoke-tests the image,
   pushes `ghcr.io/fclairamb/solidping-cloudron:<version>`, adds it to `CloudronVersions.json`, tags
   `v<version>` and creates the GitHub release.
 - A change to the package itself: bump `version` in `CloudronManifest.json` and add its `[x.y.z]`
