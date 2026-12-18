@@ -1,4 +1,58 @@
 {
     "stable": true,
-    "versions": {}
+    "versions": {
+        "1.0.0": {
+            "manifest": {
+                "manifestVersion": 2,
+                "id": "io.solidping.cloudronapp",
+                "title": "SolidPing",
+                "author": "SolidPing contributors",
+                "tagline": "Uptime monitoring, alerting and status pages",
+                "description": "SolidPing is open source uptime monitoring: it runs checks against your services, alerts you\nwhen one fails, opens and closes incidents, and publishes status pages.\n\n### Features\n\n* More than 30 check types: HTTP, TCP, ICMP ping, DNS, TLS certificates, domain expiry, SMTP,\n  IMAP, databases, heartbeats (cron jobs), and more\n* Alerts by email, Slack, Discord, Telegram, Microsoft Teams, webhooks and more\n* Incidents that open and resolve on their own, with acknowledgement and escalation\n* Public status pages, on the app domain or on a domain of your own\n* Private locations: agents that run checks from inside another network\n* Organizations, members and roles; sign in with your Cloudron account\n* A REST API, an MCP server for AI assistants, a Terraform provider and SDKs\n",
+                "changelog": "* First package, SolidPing 0.71.0\n* PostgreSQL, Cloudron email and Cloudron sign-in (OIDC)\n* SolidPing release notes: https://github.com/fclairamb/solidping/releases/tag/v0.71.0\n",
+                "postInstallMessage": "This app comes with a pre-setup admin account. It must change its password at the first login.\n\n**Email**: `admin@solidping.io`<br/>\n**Password**: printed once in the app's logs, on the line that starts with `First login`.\nLost it before signing in? Add `export SP_ADMIN_PASSWORD=...` to `/app/data/env.sh` and restart the app.\n\n<sso>\nCloudron users can sign in with the **Cloudron** button. To give one access to an\norganization, invite their email address from **Organization > Members**: the invitation is\naccepted at their first Cloudron sign-in.\n</sso>\n\nPublic status pages are served under `$CLOUDRON-APP-ORIGIN/s/`. SolidPing needs a domain\nor subdomain of its own: it cannot run under a path.\n",
+                "version": "1.0.0",
+                "upstreamVersion": "0.71.0",
+                "website": "https://www.solidping.io",
+                "documentationUrl": "https://docs.solidping.io/installation/cloudron",
+                "packagerName": "SolidPing",
+                "packagerUrl": "https://github.com/fclairamb/solidping-cloudron",
+                "icon": "file://logo.png",
+                "iconUrl": "https://raw.githubusercontent.com/fclairamb/solidping/main/res/logo_256.png",
+                "tags": [
+                    "monitoring",
+                    "uptime",
+                    "status-page",
+                    "alerting"
+                ],
+                "mediaLinks": [
+                    "https://www.solidping.io/img/showcase/01-checks-list.png",
+                    "https://www.solidping.io/img/showcase/02-check-form-filled.png",
+                    "https://www.solidping.io/img/showcase/03-check-detail.png"
+                ],
+                "httpPort": 4000,
+                "healthCheckPath": "/api/mgmt/health",
+                "memoryLimit": 536870912,
+                "minBoxVersion": "9.1.0",
+                "capabilities": [
+                    "ping"
+                ],
+                "addons": {
+                    "localstorage": {},
+                    "postgresql": {},
+                    "sendmail": {
+                        "supportsDisplayName": true
+                    },
+                    "oidc": {
+                        "loginRedirectUri": "/api/v1/auth/oidc/callback"
+                    }
+                },
+                "optionalSso": true,
+                "dockerImage": "ghcr.io/fclairamb/solidping-cloudron:1.0.0"
+            },
+            "creationDate": "Fri, 18 Dec 2026 21:16:25 GMT",
+            "ts": "Fri, 18 Dec 2026 21:16:25 GMT",
+            "publishState": "published"
+        }
+    }
 }
