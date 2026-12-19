@@ -1,6 +1,6 @@
 # The SolidPing binary comes from the released image, unchanged. Renovate bumps
 # this tag; scripts/bump.sh then bumps the package version and CHANGELOG.
-FROM ghcr.io/fclairamb/solidping:0.71.0 AS solidping
+FROM ghcr.io/fclairamb/solidping:0.72.0 AS solidping
 
 FROM cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979
 
