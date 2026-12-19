@@ -1,3 +1,7 @@
+[1.1.0]
+* Update SolidPing to 0.72.0
+* SolidPing release notes: https://github.com/fclairamb/solidping/releases/tag/v0.72.0
+
 [1.0.0]
 * First package, SolidPing 0.71.0
 * PostgreSQL, Cloudron email and Cloudron sign-in (OIDC)
